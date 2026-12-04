@@ -170,6 +170,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Alias for --render-js. Uses headless Playwright rendering.",
     )
     parser.add_argument(
+        "--static-html",
+        action="store_true",
+        help=(
+            "Save static snapshots: remove page scripts and event handlers and expand navigation "
+            "lists. Combine with --render-js for client-only pages."
+        ),
+    )
+    parser.add_argument(
         "--render-wait-until",
         choices=["commit", "domcontentloaded", "load", "networkidle"],
         default="networkidle",
@@ -331,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
         user_agent=args.user_agent,
         respect_robots=args.respect_robots,
         render_js=render_js,
+        static_html=args.static_html,
         render_wait_until=args.render_wait_until,
         render_timeout_ms=args.render_timeout_ms,
         update=args.update,

@@ -15,6 +15,7 @@ class CacheEntry:
     etag: str | None = None
     last_modified: str | None = None
     assets: list[str] | None = None
+    static_html: bool = False
 
 
 class CrawlCache:
@@ -36,9 +37,9 @@ class CrawlCache:
     def get(self, url: str) -> CacheEntry | None:
         return self.entries.get(url)
 
-    def conditional_headers(self, url: str) -> dict[str, str]:
+    def conditional_headers(self, url: str, *, static_html: bool | None = None) -> dict[str, str]:
         entry = self.get(url)
-        if entry is None:
+        if entry is None or (static_html is not None and entry.static_html != static_html):
             return {}
         headers: dict[str, str] = {}
         if entry.etag:
@@ -56,6 +57,7 @@ class CrawlCache:
         status_code: int | None,
         response_headers: dict[str, Any],
         assets: list[str] | None = None,
+        static_html: bool = False,
     ) -> None:
         self.entries[url] = CacheEntry(
             url=url,
@@ -65,6 +67,7 @@ class CrawlCache:
             etag=response_headers.get("ETag"),
             last_modified=response_headers.get("Last-Modified"),
             assets=assets,
+            static_html=static_html,
         )
 
     def save(self, path: Path) -> None:

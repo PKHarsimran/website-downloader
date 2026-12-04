@@ -21,6 +21,7 @@ from .progress import create_progress_reporter
 from .render import PlaywrightRenderer
 from .rewrite import extract_css_assets, link_rel_is_fetchable, rewrite_links
 from .sitemap import load_sitemap_urls
+from .static import prepare_static_html
 from .urltools import (
     canonical_netloc,
     canonicalize_url,
@@ -69,6 +70,7 @@ class CrawlOptions:
     zip_output: Path | None = None
     warc_output: Path | None = None
     manifest: Path | None = None
+    static_html: bool = False
 
 
 @dataclass
@@ -276,7 +278,11 @@ def crawl_site(options: CrawlOptions) -> CrawlStats:
                         timeout=options.timeout,
                         renderer=renderer,
                         conditional_headers=(
-                            crawl_cache.conditional_headers(page_url) if options.update else None
+                            crawl_cache.conditional_headers(
+                                page_url, static_html=options.static_html
+                            )
+                            if options.update
+                            else None
                         ),
                         cached_path=local_path,
                     )
@@ -329,6 +335,8 @@ def crawl_site(options: CrawlOptions) -> CrawlStats:
                             assets=entry.assets if entry else None,
                         )
                     else:
+                        if options.static_html:
+                            prepare_static_html(result.soup)
                         _discover_references(
                             result.soup,
                             page_url=page_url,
@@ -368,6 +376,7 @@ def crawl_site(options: CrawlOptions) -> CrawlStats:
                                     status_code=result.status_code,
                                     response_headers=result.headers,
                                     assets=sorted(page_assets),
+                                    static_html=options.static_html,
                                 )
                         with record_lock:
                             saved_records.append(
