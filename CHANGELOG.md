@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `--static-html` saves static snapshots without page scripts, inline event handlers, or script preloads. Navigation lists are expanded and deferred stylesheets are applied so documentation mirrors remain browsable from disk or a local server. It can be combined with `--render-js` to render content before freezing it. Addresses the offline navigation problems reported for the NestJS documentation in [#64](https://github.com/PKHarsimran/website-downloader/issues/64).
+- Update caches record the snapshot mode and refetch HTML when that mode changes, while retaining conditional requests for unchanged pages in the same mode.
+
 ### Documentation
 
 - Added the approved 32-second walkthrough to the README's How It Works section, with a 720p video, a wiki chapter guide, and an expandable detailed flowchart.

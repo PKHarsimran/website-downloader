@@ -334,6 +334,18 @@ website-downloader --url https://example.com --render-js --max-pages 20
 
 `--render-js` and `--headless` are optional because Playwright is heavier than the default `requests` + BeautifulSoup path. Use them when a normal crawl only captures an empty app shell or misses important client-rendered links.
 
+### Static snapshots for offline navigation
+
+Some documentation apps replace saved links with their own routes when their JavaScript starts. Their menus can also stop responding when opened directly from disk. Use `--static-html` to keep a browsable static copy:
+
+```bash
+website-downloader --url https://docs.nestjs.com/ --destination nest_docs --static-html --max-pages 300
+```
+
+This removes page scripts, inline event handlers, and script preloads before asset discovery. It preserves styles and media, applies deferred stylesheets, and expands navigation lists inside `<nav>` or `[role="navigation"]`. Saved links use the normal local path rewriting, so downloaded pages can be opened directly from disk or served locally.
+
+Combine `--render-js --static-html` when JavaScript must first render the content. The original app's search, forms, and other scripted interactions are disabled in the saved snapshot. Only crawled pages are available offline; set `--max-pages`, `--max-depth`, and exclusions accordingly. The flag is optional; regular mirrors continue to retain page scripts.
+
 ## 📊 Live Progress
 
 Install the optional UX extra for a Rich-powered terminal dashboard:
@@ -353,6 +365,7 @@ If `rich` is not installed, the crawler falls back to normal logging instead of 
 | `--max-depth` | Limits how many link-hops are followed from each starting URL. | Staying focused near your starting points instead of crawling the whole site. |
 | `--page-threads` | Fetches HTML pages concurrently (default 1). | Faster mirroring of large sites that tolerate concurrent requests. |
 | `--render-js` / `--headless` | Uses Playwright before parsing the page. | React, Vue, Angular, Next.js, and other client-rendered sites. |
+| `--static-html` | Freezes pages without their app runtime and expands navigation lists. Can follow `--render-js`. | Browsable offline snapshots of documentation apps whose routers break saved links. |
 | `--cookie-file` | Sends saved browser/session cookies. | Authorized portals, staging sites, docs behind login. |
 | `--header` | Adds custom request headers. | Bearer tokens, staging headers, API gateway headers. |
 | `--update` | Reuses cache metadata and skips unchanged resources when the server supports it. | Recurring mirrors and archives. |

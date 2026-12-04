@@ -60,6 +60,29 @@ def test_headless_alias_enables_flag() -> None:
     assert args.headless is True
 
 
+def test_static_html_is_opt_in_and_can_be_combined_with_rendering(monkeypatch, tmp_path) -> None:
+    from website_downloader.cli import main
+
+    assert parse_args(["--url", "https://example.com"]).static_html is False
+    captured = []
+    monkeypatch.setattr("website_downloader.cli.crawl_site", captured.append)
+    assert (
+        main(
+            [
+                "--url",
+                "https://example.com",
+                "--destination",
+                str(tmp_path),
+                "--render-js",
+                "--static-html",
+            ]
+        )
+        == 0
+    )
+    assert captured[0].static_html is True
+    assert captured[0].render_js is True
+
+
 def test_parse_args_collects_repeated_exclude_patterns() -> None:
     args = parse_args(
         ["--url", "https://example.com", "--exclude", "*/forum/*", "--exclude", "*/drafts/*"]
