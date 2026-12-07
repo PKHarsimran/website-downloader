@@ -44,6 +44,25 @@ def test_crawl_site_mirrors_local_fixture(local_site, tmp_path: Path) -> None:
     assert "'/api/data'" in js
 
 
+def test_crawl_retains_fragment_targets_without_refetching_the_page(local_site, tmp_path):
+    base_url, site = local_site
+    index = site / "index.html"
+    index.write_text(
+        index.read_text(encoding="utf-8").replace(
+            '<a href="/about.html">About</a>',
+            '<a href="/about.html#intro">Intro</a><a href="/about.html#details">Details</a>',
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "fragments"
+    stats = crawl_site(CrawlOptions(start_url=base_url, root=output, max_pages=10))
+
+    assert stats.pages_seen == 2 and stats.pages_written == 2
+    html = (output / "index.html").read_text(encoding="utf-8")
+    assert 'href="about.html#intro"' in html
+    assert 'href="about.html#details"' in html
+
+
 def test_crawl_site_parallel_pages_mirrors_local_fixture(local_site, tmp_path: Path) -> None:
     base_url, _site = local_site
     output = tmp_path / "mirror"

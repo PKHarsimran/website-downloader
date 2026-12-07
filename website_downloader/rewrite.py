@@ -275,8 +275,11 @@ def rewrite_links(
                 )
 
             rel = rel_url(local_path, page_dir)
-            if parsed.fragment:
-                rel = f"{rel}#{parsed.fragment}"
+            # Crawl keys omit fragments so sections don't become separate pages.
+            # The saved browser reference must still retain its original target.
+            fragment = urlparse(original).fragment
+            if fragment:
+                rel = f"{rel}#{fragment}"
             tag[attr] = rel
 
             if rewritten_external_asset and tag.name in {"script", "link"}:
