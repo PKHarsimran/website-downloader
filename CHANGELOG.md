@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Preserve section fragments such as `#steps` when rewriting page and asset links for offline use. Crawl URLs remain deduplicated without fragments, so links to multiple sections still fetch their page only once.
+
 ### Added
 
 - `--static-html` saves static snapshots without page scripts, inline event handlers, or script preloads. Navigation lists are expanded and deferred stylesheets are applied so documentation mirrors remain browsable from disk or a local server. It can be combined with `--render-js` to render content before freezing it. Addresses the offline navigation problems reported for the NestJS documentation in [#64](https://github.com/PKHarsimran/website-downloader/issues/64).

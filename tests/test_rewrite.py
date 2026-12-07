@@ -178,5 +178,19 @@ def test_rewrite_links_keeps_local_path_for_downloaded_asset_matching_exclude(
     assert soup.find("a")["href"] == "forum/logo.png"
 
 
+def test_rewrite_links_preserves_page_and_asset_fragments(tmp_path: Path) -> None:
+    soup = BeautifulSoup(
+        '<a href="/guide/start#steps">Guide</a>'
+        '<img src="/img/sprite.svg#mark">'
+        '<a href="#current">Current section</a>',
+        "html.parser",
+    )
+    rewrite_links(soup, "https://example.com/docs/index.html", tmp_path, tmp_path / "docs")
+
+    assert soup.find_all("a")[0]["href"] == "../guide/start.html#steps"
+    assert soup.find("img")["src"] == "../img/sprite.svg#mark"
+    assert soup.find_all("a")[1]["href"] == "#current"
+
+
 def test_canonical_netloc_import_keeps_public_api_available() -> None:
     assert canonical_netloc(urlparse("https://EXAMPLE.com:443/a")) == "example.com"
